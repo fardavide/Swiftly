@@ -168,11 +168,11 @@ private final class StubUrlProtocol: URLProtocol {
   /// so only one test writes it at a time.
   nonisolated(unsafe) static var stub: Stub = .failure(URLError(.unknown))
 
-  override class func canInit(with request: URLRequest) -> Bool {
+  override static func canInit(with request: URLRequest) -> Bool {
     true
   }
 
-  override class func canonicalRequest(for request: URLRequest) -> URLRequest {
+  override static func canonicalRequest(for request: URLRequest) -> URLRequest {
     request
   }
 
