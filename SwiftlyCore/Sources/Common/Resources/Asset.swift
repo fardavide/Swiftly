@@ -2,6 +2,7 @@ import SwiftlyUtils
 import SwiftUI
 
 public enum Asset {
+  case appIconChristmasPreview
   case gitHub
   case launchIcon
 }

@@ -1,11 +1,9 @@
-import CurrencyDomain
-
 struct HomeState {
-  var isAboutOpen: Bool
+  var isSettingsOpen: Bool
 }
 
 extension HomeState {
   static let initial = HomeState(
-    isAboutOpen: false
+    isSettingsOpen: false
   )
 }
