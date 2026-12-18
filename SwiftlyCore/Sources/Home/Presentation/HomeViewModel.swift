@@ -14,11 +14,11 @@ final class HomeViewModel: ViewModel {
   func send(_ action: HomeAction) {
     switch action {
     
-    case .closeAbout:
-      state.isAboutOpen = false
+    case .closeSettings:
+      state.isSettingsOpen = false
     
-    case .openAbout:
-      state.isAboutOpen = true
+    case .openSettings:
+      state.isSettingsOpen = true
     }
   }
 }

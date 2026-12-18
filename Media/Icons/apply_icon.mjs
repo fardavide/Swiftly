@@ -12,7 +12,7 @@
 // a drop shadow, which is what stops a Mac icon looking like a pasted screenshot.
 
 import { Resvg } from '@resvg/resvg-js'
-import { readFileSync, writeFileSync, readdirSync, unlinkSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync, readdirSync, unlinkSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -34,12 +34,22 @@ const LAUNCH_COLOURS = {
 
 const name = process.argv[2]
 if (!name) {
-  const available = readdirSync(CONCEPTS).filter((f) => f.endsWith('.svg'))
-  console.error(`usage: node apply_icon.mjs <concept>\n\n  ${available.map((f) => f.replace('.svg', '')).join('\n  ')}`)
+  const available = readdirSync(CONCEPTS).filter((f) => f.endsWith('.svg') || f.endsWith('.png'))
+  console.error(`usage: node apply_icon.mjs <concept> [--alternate <asset-name>]\n\n  ${available.map((f) => f.replace('.svg', '')).join('\n  ')}`)
   process.exit(1)
 }
 
-const svg = readFileSync(join(CONCEPTS, `${name}.svg`), 'utf8')
+const alternate = process.argv[3] === '--alternate' ? process.argv[4] : undefined
+if (process.argv.length > 3 && !alternate) {
+  throw new Error('Expected --alternate <asset-name>')
+}
+if (name.endsWith('.png') && !alternate) {
+  throw new Error('Raster artwork requires --alternate <asset-name>')
+}
+
+const svg = name.endsWith('.png')
+  ? `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><image width="1024" height="1024" href="data:image/png;base64,${readFileSync(join(CONCEPTS, name), 'base64')}"/></svg>`
+  : readFileSync(join(CONCEPTS, `${name}.svg`), 'utf8')
 
 // ---------------------------------------------------------------- geometry ---
 
@@ -103,6 +113,34 @@ function png(source, size) {
 }
 
 // ------------------------------------------------------------------- write ---
+
+if (alternate) {
+  if (!/^AppIcon[A-Za-z0-9]+$/.test(alternate)) {
+    throw new Error('An alternate asset name must start with AppIcon and have a distinct suffix')
+  }
+  const asset = join(dirname(APPICON), `${alternate}.appiconset`)
+  const preview = join(dirname(APPICON), `${alternate}Preview.imageset`)
+  mkdirSync(asset, { recursive: true })
+  mkdirSync(preview, { recursive: true })
+  writeFileSync(join(asset, 'AppIcon-iOS-1024.png'), png(svg, 1024))
+  writeFileSync(
+    join(asset, 'Contents.json'),
+    JSON.stringify({
+      images: [{ filename: 'AppIcon-iOS-1024.png', idiom: 'universal', platform: 'ios', size: '1024x1024' }],
+      info: { author: 'xcode', version: 1 },
+    }, null, 2) + '\n',
+  )
+  writeFileSync(join(preview, 'Preview.png'), png(masked(svg), 256))
+  writeFileSync(
+    join(preview, 'Contents.json'),
+    JSON.stringify({
+      images: [{ filename: 'Preview.png', idiom: 'universal' }],
+      info: { author: 'xcode', version: 1 },
+    }, null, 2) + '\n',
+  )
+  console.log(`applied ${name} to alternate ${alternate}: 1 iOS slot and picker preview`)
+  process.exit(0)
+}
 
 // macOS slots, keyed by the point size and scale the catalog declares.
 const MAC_SLOTS = [

@@ -15,14 +15,15 @@ public struct HomeView: View {
         .toolbar {
           ToolbarItem(placement: .primaryAction) {
             Button {
-              viewModel.send(.openAbout)
+              viewModel.send(.openSettings)
             } label: {
-              Image(systemSymbol: .infoCircle)
+              Image(systemSymbol: .gearshape)
             }
+            .accessibilityLabel("Settings")
           }
         }
-        .sheet(isPresented: $viewModel.state.isAboutOpen) {
-          AboutView(close: viewModel.send(.closeAbout))
+        .sheet(isPresented: $viewModel.state.isSettingsOpen) {
+          SettingsView(close: viewModel.send(.closeSettings))
         }
     }
   }
@@ -33,5 +34,9 @@ public struct HomeView: View {
     .register { AboutViewModel.samples.success }
     .register { ConverterViewModel.samples.success }
     .register { HomeViewModel() }
+#if os(iOS)
+  return HomeView().environmentObject(AppIconSettings())
+#else
   return HomeView()
+#endif
 }

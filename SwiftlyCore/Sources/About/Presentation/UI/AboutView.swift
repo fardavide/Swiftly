@@ -1,59 +1,52 @@
 import Design
-import Provider
 import Resources
 import SwiftUI
 
 public struct AboutView: View {
-  @StateObject var viewModel: AboutViewModel  = getProvider().get()
-  private let close: () -> Void
+  @ObservedObject private var viewModel: AboutViewModel
   
-  public init(close: @escaping @autoclosure () -> Void) {
-    self.close = close
+  public init(viewModel: AboutViewModel) {
+    self.viewModel = viewModel
   }
   
   public var body: some View {
     let state = viewModel.state
-    NavigationStack {
-      VStack {
-        switch state {
-        case .loading:
-          ProgressView()
-        case .error:
-          Text("Cannot get app version")
-        case let .content(aboutUiModel):
-          ContentView(uiModel: aboutUiModel)
-        }
+    VStack {
+      switch state {
+      case .loading:
+        ProgressView()
+      case .error:
+        Text("Cannot get app version")
+      case let .content(aboutUiModel):
+        ContentView(uiModel: aboutUiModel)
       }
-      .navigationTitle("About")
+    }
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .padding()
+    .navigationTitle("About")
 #if os(iOS)
-      .navigationBarTitleDisplayMode(.inline)
+    .navigationBarTitleDisplayMode(.inline)
 #endif
-      .toolbar {
-        ToolbarItem(placement: .cancellationAction) {
-          Button("Close") {
-            close()
-          }
-        }
-        #if os(iOS)
-        let ghPlacement: ToolbarItemPlacement = .bottomBar
-        #else
-        let ghPlacement: ToolbarItemPlacement = .automatic
-        #endif
-        ToolbarItem(placement: ghPlacement) {
-          Link(destination: URL(string: "https://github.com/fardavide/Swiftly")!) {
-            HStack {
-              Image(asset: .gitHub)
-                .resizable()
-                .scaledToFit()
-                .frame(height: 25)
-              Image(systemSymbol: .starFill)
-                .symbolRenderingMode(.multicolor)
-                .symbolEffect(.pulse)
-            }
+    .toolbar {
+      #if os(iOS)
+      let ghPlacement: ToolbarItemPlacement = .bottomBar
+      #else
+      let ghPlacement: ToolbarItemPlacement = .automatic
+      #endif
+      ToolbarItem(placement: ghPlacement) {
+        Link(destination: URL(string: "https://github.com/fardavide/Swiftly")!) {
+          HStack {
+            Image(asset: .gitHub)
+              .resizable()
+              .scaledToFit()
+              .frame(height: 25)
+            Image(systemSymbol: .starFill)
+              .symbolRenderingMode(.multicolor)
+              .symbolEffect(.pulse)
           }
         }
       }
-    }.padding()
+    }
   }
 }
 
@@ -83,11 +76,13 @@ private struct ContentView: View {
 }
 
 #Preview("Success") {
-  Provider.setupPreview(viewModel: AboutViewModel.samples.success)
-  return AboutView(close: {}())
+  NavigationStack {
+    AboutView(viewModel: AboutViewModel.samples.success)
+  }
 }
 
 #Preview("Error") {
-  Provider.setupPreview(viewModel: AboutViewModel.samples.versionError)
-  return AboutView(close: {}())
+  NavigationStack {
+    AboutView(viewModel: AboutViewModel.samples.versionError)
+  }
 }

@@ -56,6 +56,14 @@ That rewrites, from the single SVG:
 - `LaunchColor.colorset` — the deep teal from the icon's own lower field, so the
   splash stops disagreeing with the icon it precedes.
 
+The Christmas alternate has matte red and cream currency gift tags on a green
+background. Its source is `concepts/christmas.png`. Regenerate its iOS icon and
+picker preview independently:
+
+```sh
+node apply_icon.mjs christmas.png --alternate AppIconChristmas
+```
+
 ## Editing
 
 The SVGs have no font dependency — the currency glyphs are outlines, not text, so

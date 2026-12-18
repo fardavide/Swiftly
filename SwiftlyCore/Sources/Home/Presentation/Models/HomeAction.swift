@@ -1,10 +1,6 @@
-import CurrencyDomain
-
 enum HomeAction {
   
-  /// Close Abouit screen
-  case closeAbout
+  case closeSettings
   
-  /// Open About screen
-  case openAbout
+  case openSettings
 }
